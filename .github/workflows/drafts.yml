@@ -1,0 +1,31 @@
+name: Update Drafts
+
+on:
+  schedule:
+    - cron: "7 21 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  drafts:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: true
+
+      - name: Configure git
+        run: |
+          git config user.name "${{ secrets.GIT_NAME || 'azimihosein' }}"
+          git config user.email "${{ secrets.GIT_EMAIL || '366875337+azimihosein@users.noreply.github.com' }}"
+
+      - name: Update drafts
+        run: bash scripts/draft.sh
+
+      - name: Push
+        run: |
+          git pull --rebase origin HEAD || true
+          git push
